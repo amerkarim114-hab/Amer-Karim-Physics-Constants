@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim — Physics Constants and Data</title>
+<style>
+:root{--bg:#0f1117;--card:#171a23;--line:#2a2f3d;--txt:#e8eaf0;--dim:#9aa3b5;--acc:#4da3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:26px 20px 8px;max-width:920px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+header p{color:var(--dim);margin:0;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:10px 20px 40px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.hint{color:var(--dim);font-size:13px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--dim);gap:4px}
+input,select{background:#0d1017;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:15px}
+input[type=text]{width:220px}
+input[type=number]{width:110px}
+button{background:var(--acc);color:#08101c;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+button.ghost{background:#232838;color:var(--txt)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--dim);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{white-space:nowrap}
+.out{margin-top:12px;font-size:15px}
+.out table td:first-child{color:var(--dim);width:40%}
+.err{color:#ff8a8a}
+footer{max-width:920px;margin:0 auto;padding:0 20px 30px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Physics Constants and Data</h1>
+  <p>Search the constants and the material data you need for a problem, with the exact SI values marked. Built for Thanawiya physics by Amer Karim.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Search the constants</h2>
+    <p class="hint">Type a name, a symbol or a unit: "planck", "k_B", "J/K". Leave the box empty to list everything in the chosen group.</p>
+    <div class="row">
+      <label>Search<input id="q" type="text" value=""></label>
+      <label>Group
+        <select id="cat"><option value="all">all groups</option></select>
+      </label>
+      <button id="btnFind">Search</button>
+      <button id="btnAll" class="ghost">Show all</button>
+    </div>
+    <div class="out" id="outFind"></div>
+    <div class="out" id="outAll"></div>
+  </section>
+  <section class="card">
+    <h2>2. Material data</h2>
+    <p class="hint">Specific heat capacity, density and latent heats for the materials used in the heat chapter.</p>
+    <div class="out" id="outMat"></div>
+  </section>
+  <section class="card">
+    <h2>3. Heat needed</h2>
+    <p class="hint">Q = mcΔT for warming something, Q = mL for a change of state.</p>
+    <div class="row">
+      <label>Material<input id="mat" type="text" value="water"></label>
+      <label>Mass (kg)<input id="mass" type="number" value="2" step="any"></label>
+      <label>Temperature change (K)<input id="dT" type="number" value="10" step="any"></label>
+      <button id="btnHeat">Heat needed</button>
+    </div>
+    <div class="out" id="outHeat"></div>
+    <div class="row" style="margin-top:14px">
+      <label>Mass (kg)<input id="lm" type="number" value="0.5" step="any"></label>
+      <label>Change of state
+        <select id="lkind">
+          <option value="fusion">melting (latent heat of fusion)</option>
+          <option value="vaporisation">boiling (latent heat of vaporisation)</option>
+        </select>
+      </label>
+      <button id="btnLatent">Energy for the change</button>
+    </div>
+    <div class="out" id="outLatent"></div>
+  </section>
+</main>
+<footer>Amer Karim · constants and data · values are the SI defining constants and standard textbook data; rows marked exact are exact by definition.</footer>
+<script src="lib.js"></script>
+<script>
+function $(id){ return document.getElementById(id); }
+function table(el, pairs){
+  var h = '<table>';
+  for (var i = 0; i < pairs.length; i++) h += '<tr><td>' + pairs[i][0] + '</td><td>' + pairs[i][1] + '</td></tr>';
+  el.innerHTML = h + '</table>';
+}
+function fail(el, m){ el.innerHTML = '<span class="err">' + m + '</span>'; }
+
+function render(where, list){
+  if (!list.length) { fail($(where), 'Nothing matches that search.'); return; }
+  var h = '<table><tr><th>Quantity</th><th>Symbol</th><th>Value</th><th>Unit</th><th>Group</th></tr>';
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i];
+    h += '<tr><td>' + c.name + (c.exact ? ' <span style="color:#4ade80">(exact)</span>' : '') + '</td><td>' + (c.symbol || '—') +
+      '</td><td class="num">' + ConstLib.pretty(c.value, 6) + '</td><td>' + c.unit + '</td><td>' + c.category + '</td></tr>';
+  }
+  $(where).innerHTML = h + '</table><p style="color:#9aa3b5;font-size:13px">' + list.length + ' shown. Big and tiny values are written as a×10^n.</p>';
+}
+(function fillCats(){
+  var cats = ConstLib.categories(), sel = $('cat');
+  for (var i = 0; i < cats.length; i++) {
+    var o = document.createElement ? document.createElement('option') : null;
+    if (o) { o.value = cats[i]; o.text = cats[i]; sel.appendChild(o); }
+  }
+})();
+$('btnFind').onclick = function(){ render('outFind', ConstLib.search(String($('q').value), $('cat').value)); };
+$('btnAll').onclick = function(){ $('q').value = ''; render('outAll', ConstLib.byCategory($('cat').value)); };
+$('outMat').innerHTML = (function(){
+  var h = '<table><tr><th>Material</th><th>Density (kg/m³)</th><th>Specific heat (J/(kg·K))</th><th>Latent heat (J/kg)</th></tr>';
+  for (var i = 0; i < ConstLib.MATERIALS.length; i++) {
+    var m = ConstLib.MATERIALS[i];
+    var lat = [];
+    if (m.latentFusion) lat.push('fusion ' + ConstLib.pretty(m.latentFusion, 3));
+    if (m.latentVaporisation) lat.push('vaporisation ' + ConstLib.pretty(m.latentVaporisation, 3));
+    h += '<tr><td>' + m.name + '</td><td class="num">' + ConstLib.pretty(m.density, 4) + '</td><td class="num">' + m.c +
+      '</td><td class="num">' + (lat.length ? lat.join(', ') : '—') + '</td></tr>';
+  }
+  return h + '</table>';
+})();
+$('btnHeat').onclick = function(){
+  var mat = ConstLib.findMaterial($('mat').value);
+  if (!mat) { fail($('outHeat'), 'No material called "' + $('mat').value + '". Try: ' + ConstLib.MATERIALS.map(function (m) { return m.name; }).join(', ') + '.'); return; }
+  var m = parseFloat($('mass').value), dT = parseFloat($('dT').value);
+  if (!isFinite(m) || !isFinite(dT)) { fail($('outHeat'), 'Enter the mass and the temperature change as numbers.'); return; }
+  var Q = ConstLib.heatEnergy(m, mat.c, dT);
+  table($('outHeat'), [
+    ['Material', mat.name],
+    ['Specific heat', mat.c + ' J/(kg·K)'],
+    ['Formula', 'Q = m c ΔT = ' + m + ' × ' + mat.c + ' × ' + dT],
+    ['Heat needed', ConstLib.pretty(Q, 6) + ' J'],
+    ['In kilojoules', ConstLib.pretty(Q / 1000, 4) + ' kJ']
+  ]);
+};
+$('btnLatent').onclick = function(){
+  var mat = ConstLib.findMaterial($('mat').value);
+  if (!mat) { fail($('outLatent'), 'No material called "' + $('mat').value + '".'); return; }
+  var kind = $('lkind').value;
+  var L = kind === 'fusion' ? mat.latentFusion : mat.latentVaporisation;
+  if (!L) { fail($('outLatent'), mat.name + ' has no ' + kind + ' data in this table.'); return; }
+  var m = parseFloat($('lm').value);
+  if (!isFinite(m)) { fail($('outLatent'), 'Enter the mass as a number.'); return; }
+  var Q = ConstLib.latentEnergy(m, L);
+  table($('outLatent'), [
+    ['Material', mat.name],
+    ['Latent heat', ConstLib.pretty(L, 4) + ' J/kg'],
+    ['Formula', 'Q = m L = ' + m + ' × ' + ConstLib.pretty(L, 4)],
+    ['Energy needed', ConstLib.pretty(Q, 6) + ' J'],
+    ['In kilojoules', ConstLib.pretty(Q / 1000, 4) + ' kJ']
+  ]);
+};
+render('outFind', ConstLib.search('', 'all'));
+</script>
+</body>
+</html>
