@@ -40,7 +40,7 @@
   // textbook material data used in the Thanawiya heat chapter
   var MATERIALS = [
     { name: 'water', density: 1000, c: 4186, latentFusion: 3.34e5, latentVaporisation: 2.26e6 },
-    { name: 'ice', density: 917, c: 2100 },
+    { name: 'ice', density: 917, c: 2100, latentFusion: 3.34e5 },
     { name: 'aluminium', density: 2700, c: 900 },
     { name: 'copper', density: 8960, c: 385 },
     { name: 'iron', density: 7870, c: 450 },
