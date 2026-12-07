@@ -96,7 +96,7 @@ function render(where, list){
   var h = '<table><tr><th>Quantity</th><th>Symbol</th><th>Value</th><th>Unit</th><th>Group</th></tr>';
   for (var i = 0; i < list.length; i++) {
     var c = list[i];
-    h += '<tr><td>' + c.name + (c.exact ? ' <span style="color:#4ade80">(exact)</span>' : '') + '</td><td>' + (c.symbol || '—') +
+    h += '<tr><td>' + c.name + (c.exact ? ' <span style="color:#4ade80">(exact)</span>' : '') + (c.note ? '<div style="color:#9aa3b5;font-size:12px;line-height:1.35">' + c.note + '</div>' : '') + '</td><td>' + (c.symbol || '—') +
       '</td><td class="num">' + ConstLib.pretty(c.value, 6) + '</td><td>' + c.unit + '</td><td>' + c.category + '</td></tr>';
   }
   $(where).innerHTML = h + '</table><p style="color:#9aa3b5;font-size:13px">' + list.length + ' shown. Big and tiny values are written as a×10^n.</p>';
