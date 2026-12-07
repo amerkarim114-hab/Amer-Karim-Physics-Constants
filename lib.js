@@ -8,7 +8,7 @@
   var CONSTANTS = [
     { name: 'speed of light in vacuum', symbol: 'c', value: 2.99792458e8, unit: 'm/s', category: 'universal', exact: true },
     { name: 'gravitational constant', symbol: 'G', value: 6.67430e-11, unit: 'N·m²/kg²', category: 'gravitation' },
-    { name: 'standard gravity', symbol: 'g', value: 9.80665, unit: 'm/s²', category: 'gravitation', exact: true },
+    { name: 'standard gravity', symbol: 'g', value: 9.80665, unit: 'm/s²', category: 'gravitation', exact: true, note: 'the Egyptian syllabus value 9.8 m/s² is what the calculators on this site use' },
     { name: 'Planck constant', symbol: 'h', value: 6.62607015e-34, unit: 'J·s', category: 'quantum', exact: true },
     { name: 'reduced Planck constant', symbol: 'ħ', value: 1.054571817e-34, unit: 'J·s', category: 'quantum' },
     { name: 'elementary charge', symbol: 'e', value: 1.602176634e-19, unit: 'C', category: 'electromagnetism', exact: true },
